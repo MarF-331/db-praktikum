@@ -1,3 +1,5 @@
+-- Template for grouping articles by topic in the Guardian dataset
+
 SELECT t->>'webTitle' AS topic,
        COUNT(*) AS number_of_articles
 FROM "Guardian" g

@@ -1,3 +1,6 @@
+-- Template for extracting list fields from the Guardian dataset
+-- Selects a random id from the Guardian dataset and extracts the list of tag ids associated with that article.
+
 \set n random(0, 37000)
 
 SELECT quote_literal(data->>'id') AS id

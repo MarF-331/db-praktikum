@@ -1,3 +1,6 @@
+-- Template for regex text search in the Guardian dataset
+-- Selects a random index and searches for the corresponding regex pattern in the headline or bodyText fields.
+
 \set idx random(1, 6)
 SELECT data->'id' AS id
 FROM "Guardian"

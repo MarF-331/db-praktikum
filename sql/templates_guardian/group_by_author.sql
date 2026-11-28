@@ -1,3 +1,5 @@
+-- Template for grouping articles by author in the Guardian dataset
+
 SELECT trim(concat_ws(' ', t->>'firstName', t->>'lastName')) AS author,
        COUNT(*) AS number_of_articles
 FROM "Guardian" g
