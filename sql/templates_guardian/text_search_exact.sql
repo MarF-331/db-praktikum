@@ -1,3 +1,6 @@
+-- Template for exact text search in the Guardian dataset
+-- Selects a random index and searches for the corresponding word in the headline or bodyText fields.
+
 \set idx random(1, 9)
 SELECT data->>'id' AS id
 FROM "Guardian"
