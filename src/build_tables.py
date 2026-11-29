@@ -53,13 +53,22 @@ def ingest_json_files(
 
 
 def main():
-    connection = psycopg.connect(
-        dbname="",
-        user="postgres",
-        password="postgres",
-        host="127.0.0.1",
-        port=5432,
-    )
+    try:
+        connection = psycopg.connect(
+            dbname="",
+            user="postgres",
+            password="postgres",
+            host="127.0.0.1",
+            port=5432,
+            connect_timeout=5,
+        )
+    except psycopg.OperationalError as error:
+        raise SystemExit(
+            "Could not connect to PostgreSQL on 127.0.0.1:5432. "
+            "Is Docker Desktop running and the container started "
+            "(cd docker; docker compose up -d)?\n"
+            f"Details: {error}"
+        )
 
     spiegel_articles_paths = Path("data/spiegel_articles").glob("*.json")
     guardian_articles_paths = Path("data/guardian_articles").glob("*.json")
