@@ -4,7 +4,9 @@
 * Spiegel: https://ilias.studium.kit.edu/ilias.php?baseClass=ilrepositorygui&cmdNode=xu:ng&cmdClass=ilObjFileGUI&cmd=sendfile&ref_id=3084161
 
 * Guardian: https://bwsyncandshare.kit.edu/s/LjxGXoZZR3EWS6T
+  Alternativ kann der Guardian-Datensatz selbst über die Guardian-API erzeugt werden, siehe [guardian_data.md](guardian_data.md).
 
+Beide Archive entpacken nach `data/spiegel_articles/*.json` bzw. `data/guardian_articles/*.json`.
 
 
 ## Abhängigkeiten installieren
@@ -27,7 +29,7 @@ pip install -r requirements.txt
 │       └── *.json
 ├── docker
 │   ├── Dockerfile
-│   └── docker-compose.yml
+│   └── docker-compose.yaml
 ├── sql
 │   ├── queries_guardian
 │   │   └── *.sql
@@ -35,17 +37,24 @@ pip install -r requirements.txt
 │   │   └── *.sql
 │   ├── templates_guardian
 │   │   └── *.sql
-│   └── templates_spiegel
-│       └── *.sql
+│   ├── templates_spiegel
+│   │   └── *.sql
+│   └── all_pgbench_templates.sql
 ├── src
 │   └── *.py
+├── .env_example
 ├── .gitignore
 ├── .python-version
+├── guardian_data.md
 ├── pyproject.toml
 ├── README.md
 ├── requirements.txt
 └── uv.lock
 ```
+
+* `sql/queries_*`: die Anfragen zu den Informationsanforderungen (je eine Datei pro Anforderung, plus drei eigene: `author_profile`, `top_topics_per_month`, `topic_pairs`)
+* `sql/templates_*`: die zugehörigen pgbench-Templates mit zufälligen Parametern
+* `sql/all_pgbench_templates.sql`: alle 26 Templates in einer Datei (Abgabeform)
 
 
 ## Docker Container bauen (nur einmal nötig)
@@ -71,15 +80,22 @@ uv run src/build_tables.py
 cd ..
 python3 src/build_tables.py
 ````
+Der Import liest alle JSON-Dateien aus `data/` und legt die Tabellen `Spiegel` (37.052 Artikel) und `Guardian` (37.000 Artikel) mit je einer JSONB-Spalte an. Er dauert je nach Rechner 15–30 Minuten.
 
 ## Beispiel PGBench Template Starten
 **Template:** sql/templates_guardian/simple_filtering.sql
 ````
 docker compose -f docker/docker-compose.yaml exec -T db pgbench -U postgres -n -f /dev/stdin -c 4 -T 30 -r postgres < sql/templates_guardian/simple_filtering.sql
 ````
+**Windows (cmd / Anaconda Prompt):** statt `< datei.sql` am Ende `type datei.sql |` am Anfang:
+````
+type sql\templates_guardian\simple_filtering.sql | docker compose -f docker/docker-compose.yaml exec -T db pgbench -U postgres -n -f /dev/stdin -c 4 -T 30 -r postgres
+````
+pgbench führt eine Datei als ein Skript aus. Zum Messen einzelner Anfragen daher die Einzeldateien verwenden, `sql/all_pgbench_templates.sql` dient als Gesamtübersicht.
 
 ## Docker Container stoppen
 ````
 cd docker
-docker compose down -v
+docker compose down
 ````
+Mit `docker compose down -v` wird zusätzlich das Datenvolume gelöscht, die Tabellen müssen dann neu gebaut werden.
