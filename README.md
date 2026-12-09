@@ -69,7 +69,7 @@ cd docker
 docker compose up -d
 ````
 
-## Tabellen bauen
+## Dokumentendatenbank bauen
 **Mit uv**
 ````
 cd ..
@@ -81,6 +81,17 @@ cd ..
 python3 src/build_tables.py
 ````
 Der Import liest alle JSON-Dateien aus `data/` und legt die Tabellen `Spiegel` (37.052 Artikel) und `Guardian` (37.000 Artikel) mit je einer JSONB-Spalte an. Er dauert je nach Rechner 15–30 Minuten.
+
+## Relationale Datenbank bauen
+**Mit uv**
+````
+uv run src/build_relational_db.py
+````
+**Alternativ**
+````
+python3 src/build_relational_db.py
+````
+Das Skript liest die Tabellen `Spiegel` und `Guardian` aus der Dokumentendatenbank und legt die relationalen Tabellen an. Mehr Informationen zu den Tabellen siehe [hier](relational_database.md).
 
 ## Beispiel PGBench Template Starten
 **Template:** sql/templates_guardian/simple_filtering.sql
