@@ -31,10 +31,10 @@ def main():
 
     with connection.transaction(), connection.cursor() as cursor:
         print("Building relational schema...")
-        cursor.execute(SQL_SCRIPT_BUILD_SCHEMA_PATH.read_text(encoding="utf-8"))
+        cursor.execute(SQL_SCRIPT_BUILD_SCHEMA_PATH.read_bytes())
         print("Done!")
         print("Filling relational tables...")
-        cursor.execute(SQL_SCRIPT_FILL_TABLES_PATH.read_text(encoding="utf-8"))
+        cursor.execute(SQL_SCRIPT_FILL_TABLES_PATH.read_bytes())
         print("Done!")
 
 
