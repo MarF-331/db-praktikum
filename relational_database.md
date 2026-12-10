@@ -30,7 +30,7 @@
 | Spalte | Spiegel JSON-Pfad | Guardian JSON-Pfad | Anmerkung |
 | :--- | :---: | :---: | ---: |
 | id | - | - | Eindeutige ID des Autors |
-| name | $.author.names[*] | $.tags[?@.type == "keyword"].webTitle | Name des Autors |
+| name | $.author.names[*] | $.tags[?@.type == "contributor"].webTitle | Name des Autors |
 | source | - | - | Quelle des Autors ("spiegel" oder "guardian") |
 
 
@@ -38,7 +38,7 @@
 | Spalte | Spiegel JSON-Pfad | Guardian JSON-Pfad | Anmerkung |
 | :--- | :---: | :---: | ---: |
 | id | - | - | Eindeutige ID des Themas |
-| name | $.topics[*].name | $.tags[?@.type == "keyword"].webTitle | Name des Themas |
+| name | $.topics[*] | $.tags[?@.type == "keyword"].webTitle | Name des Themas |
 
 
 ### Tabelle: Tones
