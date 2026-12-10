@@ -113,7 +113,7 @@ SELECT
     (data->'fields'->>'wordcount')::integer,
     data->'fields'->>'headline',
     NULLIF(data->'fields'->>'trailText', ''),
-    NULLIF(data->'fields'->>'body', '')
+    NULLIF(data->'fields'->>'bodyText', '')
 FROM "Guardian";
 
 
@@ -126,7 +126,7 @@ SELECT DISTINCT
 FROM "Spiegel" s
 CROSS JOIN LATERAL jsonb_array_elements_text(s.data->'author'->'names') AS s_names(name)
 JOIN Articles ar ON ar.source = 'spiegel' AND ar.id_from_source = s.data->>'id'
-JOIN Authors au ON au.name = s_names.name;
+JOIN Authors au ON au.source = 'spiegel' AND au.name = s_names.name;
 
 INSERT INTO Article_Authors (article_id, author_id)
 SELECT DISTINCT
@@ -135,7 +135,7 @@ SELECT DISTINCT
 FROM "Guardian" g
 CROSS JOIN LATERAL jsonb_array_elements(g.data->'tags') AS g_tags
 JOIN Articles ar ON ar.source = 'guardian' AND ar.id_from_source = g.data->>'id'
-JOIN Authors au ON au.name = g_tags->>'webTitle'
+JOIN Authors au ON au.source = 'guardian' AND au.name = g_tags->>'webTitle'
 WHERE g_tags->>'type' = 'contributor';
 
 
