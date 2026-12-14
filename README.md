@@ -22,39 +22,25 @@ pip install -r requirements.txt
 ## Ordnerstruktur
 ```
 .
-├── data
-│   ├── guardian_articles
-│   │   └── *.json
-│   └── spiegel_articles
-│       └── *.json
-├── docker
-│   ├── Dockerfile
-│   └── docker-compose.yaml
+├── data/                      Datensätze (nicht im Repo)
+├── docker/                    Dockerfile, docker-compose.yaml
 ├── sql
-│   ├── queries_guardian
-│   │   └── *.sql
-│   ├── queries_spiegel
-│   │   └── *.sql
-│   ├── templates_guardian
-│   │   └── *.sql
-│   ├── templates_spiegel
-│   │   └── *.sql
-│   └── all_pgbench_templates.sql
-├── src
-│   └── *.py
-├── .env_example
-├── .gitignore
-├── .python-version
-├── guardian_data.md
-├── pyproject.toml
-├── README.md
-├── requirements.txt
-└── uv.lock
+│   ├── queries_a1/            Assignment 1: Queries und Templates auf den JSONB-Tabellen
+│   └── queries_a2/            Assignment 2: relationales Schema
+│       ├── build_relational_schema.sql   Tabellen, Typen, Schlüssel, Indexe
+│       ├── fill_relational_tables.sql    Befüllung aus den JSONB-Tabellen
+│       ├── queries_spiegel/              Informationsanforderungen aus A1, relational (Spiegel)
+│       ├── queries_guardian/             dito Guardian
+│       ├── queries_new/                  3 neue, relational passende Anforderungen (beide Quellen)
+│       ├── templates_spiegel/            pgbench-Templates Spiegel
+│       ├── templates_guardian/           pgbench-Templates Guardian
+│       ├── templates_new/                pgbench-Templates der 3 neuen Anforderungen
+│       └── all_pgbench_templates.sql     alle 24 Templates in einer Datei (Abgabeform)
+├── src/                       build_tables.py (A1-Import), build_relational_db.py (A2)
+├── relational_database.md     ER-Diagramm, Mapping JSON → Tabellen, Designentscheidungen
+└── README.md
 ```
 
-* `sql/queries_*`: die Anfragen zu den Informationsanforderungen (je eine Datei pro Anforderung, plus drei eigene: `author_profile`, `top_topics_per_month`, `topic_pairs`)
-* `sql/templates_*`: die zugehörigen pgbench-Templates mit zufälligen Parametern
-* `sql/all_pgbench_templates.sql`: alle 26 Templates in einer Datei (Abgabeform)
 
 
 ## Docker Container bauen (nur einmal nötig)
@@ -93,16 +79,25 @@ python3 src/build_relational_db.py
 ````
 Das Skript liest die Tabellen `Spiegel` und `Guardian` aus der Dokumentendatenbank und legt die relationalen Tabellen an. Mehr Informationen zu den Tabellen siehe [hier](relational_database.md).
 
-## Beispiel PGBench Template Starten
-**Template:** sql/templates_guardian/simple_filtering.sql
+Voraussetzung: Die Tabellen `Spiegel` und `Guardian` aus Assignment 1 sind vorhanden. Das Skript legt zuerst die Tabellen und den Typ `source_names` an und befüllt sie dann in einer Transaktion direkt per `INSERT … SELECT` aus den JSONB-Spalten; die Rohdateien werden nicht erneut gelesen. Dauer ca. 1–3 Minuten.
+
+Falls die Tabellen schon existieren (zweiter Lauf), vorher in pgAdmin oder psql löschen:
+````sql
+DROP TABLE IF EXISTS article_breadcrumbs, article_departments, article_tones, article_authors, article_topics,
+                     departments, tones, topics, authors, articles CASCADE;
+DROP TYPE IF EXISTS source_names;
 ````
-docker compose -f docker/docker-compose.yaml exec -T db pgbench -U postgres -n -f /dev/stdin -c 4 -T 30 -r postgres < sql/templates_guardian/simple_filtering.sql
+
+## Beispiel PGBench Template Starten
+**Template:** sql/queries_a2/templates_guardian/simple_filtering.sql
+````
+docker compose -f docker/docker-compose.yaml exec -T db pgbench -U postgres -n -f /dev/stdin -c 4 -T 30 -r postgres < sql/queries_a2/templates_guardian/simple_filtering.sql
 ````
 **Windows (cmd / Anaconda Prompt):** statt `< datei.sql` am Ende `type datei.sql |` am Anfang:
 ````
-type sql\templates_guardian\simple_filtering.sql | docker compose -f docker/docker-compose.yaml exec -T db pgbench -U postgres -n -f /dev/stdin -c 4 -T 30 -r postgres
+type sql\queries_a2\templates_guardian\simple_filtering.sql | docker compose -f docker/docker-compose.yaml exec -T db pgbench -U postgres -n -f /dev/stdin -c 4 -T 30 -r postgres
 ````
-pgbench führt eine Datei als ein Skript aus. Zum Messen einzelner Anfragen daher die Einzeldateien verwenden, `sql/all_pgbench_templates.sql` dient als Gesamtübersicht.
+pgbench führt eine Datei als ein Skript aus. Zum Messen einzelner Anfragen daher die Einzeldateien verwenden, `sql/queries_a2/all_pgbench_templates.sql` dient als Gesamtübersicht.
 
 ## Docker Container stoppen
 ````
